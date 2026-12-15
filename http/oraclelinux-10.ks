@@ -14,6 +14,8 @@ repo --name="ol9_UEKR7" --baseurl="https://yum.oracle.com/repo/OracleLinux/OL10/
 python3
 openssh-server
 net-tools
+python3
+python3-pip
 %end
 
 # Disable kdump service
@@ -43,10 +45,6 @@ bootloader --location=mbr --append="crashkernel=no"
 # Automatically create partitions
 autopart --type=plain --nohome --nolvm --noboot --noswap --fstype=xfs
 
-# Firstboot
-firstboot --enable
-reboot --eject
-
 # System timezone
 timezone Europe/Kyiv --utc
 
@@ -54,7 +52,19 @@ timezone Europe/Kyiv --utc
 firewall --enabled --service=ssh
 
 # Root password
-rootpw root --allow-ssh
+rootpw --plaintext --allow-ssh root
 
 # Enable/disable the following services
 services --enabled=sshd
+
+%post --log=/root/ks-post.log
+set -x
+# Passwordless sudo for wheel group
+echo "%wheel   ALL=(ALL)   NOPASSWD: ALL" > /etc/sudoers.d/wheel
+chmod 0440 /etc/sudoers.d/wheel
+
+%end
+
+# Firstboot
+firstboot --enable
+reboot --eject
