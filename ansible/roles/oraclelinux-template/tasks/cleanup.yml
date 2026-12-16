@@ -1,11 +1,20 @@
 ---
-- name: Remove random-seed
-  file:
-    path: /var/lib/systemd/random-seed
+- name: Remove old kernels
+  ansible.builtin.command: dnf -y remove --oldinstallonly
+
+- name: Remove RHCK kernel
+  ansible.builtin.dnf:
+    name: [kernel, kernel-core, kernel-modules, kernel-modules-core]
     state: absent
 
-- name: Clear yum cache
-  command: dnf -y clean all
+- name: Clear dnf cache
+  ansible.builtin.command: dnf -y clean all
+  changed_when: true
+
+- name: Remove random-seed
+  ansible.builtin.file:
+    path: /var/lib/systemd/random-seed
+    state: absent
 
 - name: Find NetworkManager system connection files
   ansible.builtin.find:
@@ -13,7 +22,7 @@
     patterns: "*.nmconnection"
   register: networkmanager_system_connection_files
 
-- name: Delete found NetworkManager system connection files
+- name: Delete NetworkManager system connection files
   ansible.builtin.file:
     path: "{{ item.path }}"
     state: absent
@@ -21,9 +30,34 @@
   loop_control:
     label: "{{ item.path }}"
 
+- name: Find SSH host keys
+  ansible.builtin.find:
+    paths: /etc/ssh
+    patterns: "ssh_host_*"
+  register: host_keys
+
+- name: Delete SSH host keys
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: absent
+  loop: "{{ host_keys.files }}"
+  loop_control:
+    label: "{{ item.path }}"
+
+- name: Remove installer leftovers and history
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /root/anaconda-ks.cfg
+    - /root/original-ks.cfg
+    - /root/ks-post.log
+    - /root/.bash_history
+    - /var/log/anaconda
+
 - name: Truncate files
-  command: "truncate -s 0 {{ item }}"
-  with_items:
+  ansible.builtin.command: "truncate -s 0 {{ item }}"
+  loop:
     - /etc/machine-id
     - /var/log/audit/audit.log
     - /var/log/cron
@@ -31,9 +65,13 @@
     - /var/log/messages
     - /var/log/secure
     - /etc/resolv.conf
+  changed_when: true
+  failed_when: false
 
-- name: Find SSH host keys
-  find:
-    paths: /etc/ssh
-    patterns: 'ssh_host_*'
-  register: host_keys
+- name: Vacuum journal
+  ansible.builtin.shell: journalctl --rotate && journalctl --vacuum-time=1s
+  changed_when: true
+
+- name: Trim free space
+  ansible.builtin.command: fstrim -av
+  changed_when: true

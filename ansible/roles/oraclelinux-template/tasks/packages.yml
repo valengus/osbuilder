@@ -1,14 +1,15 @@
 ---
+- name: Install epel-release
+  ansible.builtin.dnf:
+    name: "oracle-epel-release-el{{ ansible_distribution_major_version }}"
+    state: present
+
 - name: Upgrade all packages
   ansible.builtin.dnf:
     name: "*"
     state: latest
 
-- name: Install epel-release
-  ansible.builtin.yum:
-    name: "oracle-epel-release-el{{ ansible_distribution_major_version }}"
-
-- name: Install defaults packages
-  ansible.builtin.package:
+- name: Install default packages
+  ansible.builtin.dnf:
     name: "{{ oraclelinux_template_default_packages }}"
     state: present

@@ -5,8 +5,8 @@ graphical
 
 # Use network installation
 url --url="https://yum.oracle.com/repo/OracleLinux/OL10/baseos/latest/$basearch/"
-repo --name="ol9_AppStream" --baseurl="https://yum.oracle.com/repo/OracleLinux/OL10/appstream/$basearch/"
-repo --name="ol9_UEKR7" --baseurl="https://yum.oracle.com/repo/OracleLinux/OL10/UEKR8/$basearch/"
+repo --name="ol10_AppStream" --baseurl="https://yum.oracle.com/repo/OracleLinux/OL10/appstream/$basearch/"
+repo --name="ol10_UEKR8" --baseurl="https://yum.oracle.com/repo/OracleLinux/OL10/UEKR8/$basearch/"
 
 %packages
 @^minimal-environment
@@ -29,8 +29,7 @@ keyboard --vckeymap=us --xlayouts='us'
 lang en_US.UTF-8
 
 # Network information
-network --bootproto=dhcp --onboot=yes --activate
-network --hostname=oraclelinux-10
+network --bootproto=dhcp --onboot=yes --activate --hostname=oraclelinux-10
 
 ## Disk
 # Clear the Master Boot Record

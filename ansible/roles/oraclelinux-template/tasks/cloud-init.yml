@@ -11,7 +11,8 @@
 - name: Template cloud.cfg
   ansible.builtin.template:
     src: cloud.cfg
-    dest: /etc/cloud/cloud.cfg
+    # dest: /etc/cloud/cloud.cfg
+    dest: /etc/cloud/cloud.cfg.d/99-local.cfg
 
 - name: Cloud-init clean 
   shell: cloud-init clean
