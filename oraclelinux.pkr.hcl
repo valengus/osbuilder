@@ -29,9 +29,7 @@ locals {
       iso_checksum  = "sha256:d14fe7f199db92a994710984b871cfb39d7f93f4a165d18f0481c1d9f35deefd"
       guest_os_type = "Oracle_64"
       boot_command = [
-        "<up>", "<tab>",
-        " net.ifnames=0 inst.text inst.ks=http://{{ .HTTPIP }}:{{ .HTTPPort }}/oraclelinux-9.ks vga=792",
-        "<enter>", "<wait>"
+        "<up>", "<tab>", " net.ifnames=0 inst.text inst.ks=http://{{ .HTTPIP }}:{{ .HTTPPort }}/oraclelinux-9.ks vga=792", "<enter>", "<wait>"
       ]
     }
 
