@@ -2,7 +2,7 @@
 packer init oraclelinux.pkr.hcl
 
 export VBOX_LOG_DEST=nofile
-packer build -only='virtualbox-iso.*' .
+packer build -force -only='virtualbox-iso.*' .
 
 vagrant up --provider virtualbox
 ```

@@ -91,12 +91,14 @@ source "virtualbox-iso" "base" {
 }
 
 build {
+
   dynamic "source" {
     for_each = local.distros
     labels   = ["source.qemu.base"]
 
     content {
       name             = source.key
+      vm_name          = "packer-${source.key}"
       iso_url          = source.value.iso_url
       iso_checksum     = source.value.iso_checksum
       boot_command     = source.value.boot_command
@@ -110,6 +112,7 @@ build {
 
     content {
       name             = source.key
+      vm_name          = "packer-${source.key}"
       iso_url          = source.value.iso_url
       iso_checksum     = source.value.iso_checksum
       boot_command     = source.value.boot_command
